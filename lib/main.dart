@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'pages/login_page.dart';
 
 void main() {
   runApp(const PhotstattApp());
@@ -36,7 +37,7 @@ class _PhotstattAppState extends State<PhotstattApp> {
       themeMode: _themeMode,
       theme: McThemeData.materialTheme(McColors.light),
       darkTheme: McThemeData.materialTheme(McColors.dark),
-      home: HomePage(onToggleTheme: _toggleTheme),
+      home: LoginPage(),
     );
   }
 }

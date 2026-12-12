@@ -1,0 +1,171 @@
+import '../services/todo_service.dart';
+import '../models/todo.dart';
+import 'login_page.dart';
+import 'package:material_ui/material_ui.dart';
+
+class TodoHomePage extends StatefulWidget {
+  @override
+  State<TodoHomePage> createState() => _TodoHomePageState();
+}
+
+
+class _TodoHomePageState extends State<TodoHomePage> {
+
+
+  //待办
+  int currentIndex = 0; // 0 = 「待办」页，1 = 「我的」页
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(currentIndex == 0 ? "待办" : "我的")),
+
+      body: currentIndex == 0 ? _buildTodoList() : _buildProfile(),
+
+      floatingActionButton: currentIndex == 0
+          ? FloatingActionButton(onPressed: _addTodo, child: Icon(Icons.add))
+          : null,
+
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: currentIndex,
+        onTap: (index) {
+          setState(() {
+            currentIndex = index;
+          });
+        },
+        items: [
+          BottomNavigationBarItem(icon: Icon(Icons.check_box), label: '待办'),
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: '我的'),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTodoList() {
+    return ListView(
+      children: [
+        for (final t in TodoService.todos)
+          Dismissible(
+            key: ValueKey(t),
+            onDismissed: (_) {
+              setState(() {
+                TodoService.remove(t);
+              });
+            },
+
+            child: ListTile(
+              onTap: () {
+                setState(() {
+                  TodoService.toggle(t);
+                });
+              },
+              title: Text(
+                t.title,
+                style: TextStyle(
+                  color: t.done ? Colors.grey : Colors.black,
+                  decoration: t.done ? TextDecoration.lineThrough : null,
+                ), //待办文本变化
+              ),
+              leading: Icon(
+                t.done ? Icons.check_circle : Icons.radio_button_unchecked,
+                color: t.done ? Colors.blue : Colors.grey,
+              ), //添加按钮
+              trailing: IconButton(
+                icon: Icon(Icons.edit_outlined),
+                onPressed: () => _editTodo(t),
+              ), //编辑按钮
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildProfile() {
+    return Center(
+      child: ElevatedButton(
+        onPressed: () {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (_) => LoginPage()),
+          );
+        },
+
+        child: Text("退出登录"),
+      ),
+    );
+  }
+
+  void _addTodo() {
+    final controller = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('待办'),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            decoration: const InputDecoration(hintText: "请输入内容"),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text("取消"),
+            ),
+            TextButton(
+              onPressed: () {
+                final input = controller.text.trim();
+
+                if (input.isNotEmpty) {
+                  setState(() {
+                    TodoService.add(input);
+                  });
+                }
+                Navigator.pop(dialogContext);
+              },
+              child: Text("确定"),
+            ),
+          ],
+        );
+      },
+    );
+  } //添加待办
+
+  void _editTodo(Todo t) {
+    final controller = TextEditingController(text: t.title);
+
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('编辑待办'),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            decoration: const InputDecoration(hintText: "请输入内容"),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text("取消"),
+            ),
+            TextButton(
+              onPressed: () {
+                final input = controller.text.trim();
+
+                if (input.isNotEmpty) {
+                  setState(() {
+                    TodoService.edit(t, input);
+                  });
+                }
+                Navigator.pop(dialogContext);
+              },
+              child: Text("确定"),
+            ),
+          ],
+        );
+      },
+    );
+  } //编辑待办
+}
