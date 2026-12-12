@@ -1,17 +1,17 @@
 import '../services/todo_service.dart';
 import '../models/todo.dart';
 import 'login_page.dart';
+
 import 'package:material_ui/material_ui.dart';
+
+import '../services/auth_service.dart';
 
 class TodoHomePage extends StatefulWidget {
   @override
   State<TodoHomePage> createState() => _TodoHomePageState();
 }
 
-
 class _TodoHomePageState extends State<TodoHomePage> {
-
-
   //待办
   int currentIndex = 0; // 0 = 「待办」页，1 = 「我的」页
 
@@ -42,55 +42,81 @@ class _TodoHomePageState extends State<TodoHomePage> {
   }
 
   Widget _buildTodoList() {
-    return ListView(
-      children: [
-        for (final t in TodoService.todos)
-          Dismissible(
-            key: ValueKey(t),
-            onDismissed: (_) {
-              setState(() {
-                TodoService.remove(t);
-              });
-            },
+    int total = TodoService.todos.length;
+    int done = TodoService.todos.where((t) => t.done).length;
+    double progress = total == 0 ? 0.0 : done / total;
 
-            child: ListTile(
-              onTap: () {
-                setState(() {
-                  TodoService.toggle(t);
-                });
-              },
-              title: Text(
-                t.title,
-                style: TextStyle(
-                  color: t.done ? Colors.grey : Colors.black,
-                  decoration: t.done ? TextDecoration.lineThrough : null,
-                ), //待办文本变化
-              ),
-              leading: Icon(
-                t.done ? Icons.check_circle : Icons.radio_button_unchecked,
-                color: t.done ? Colors.blue : Colors.grey,
-              ), //添加按钮
-              trailing: IconButton(
-                icon: Icon(Icons.edit_outlined),
-                onPressed: () => _editTodo(t),
-              ), //编辑按钮
-            ),
+    return Column(
+      children: [
+        Text("已完成 $done / $total (${(progress * 100).round()}%)"),
+        LinearProgressIndicator(
+          value: progress,
+          minHeight: 8,
+          color: Colors.blue,
+          backgroundColor: Colors.grey.shade300,
+        ),
+        Expanded(
+          child: ListView(
+            children: [
+              for (final t in TodoService.todos)
+                Dismissible(
+                  key: ValueKey(t),
+                  onDismissed: (_) {
+                    setState(() {
+                      TodoService.remove(t);
+                    });
+                  },
+
+                  child: ListTile(
+                    onTap: () {
+                      setState(() {
+                        TodoService.toggle(t);
+                      });
+                    },
+                    title: Text(
+                      t.title,
+                      style: TextStyle(
+                        color: t.done ? Colors.grey : Colors.black,
+                        decoration: t.done ? TextDecoration.lineThrough : null,
+                      ), //待办文本变化
+                    ),
+                    leading: Icon(
+                      t.done
+                          ? Icons.check_circle
+                          : Icons.radio_button_unchecked,
+                      color: t.done ? Colors.blue : Colors.grey,
+                    ), //添加按钮
+                    trailing: IconButton(
+                      icon: Icon(Icons.edit_outlined),
+                      onPressed: () => _editTodo(t),
+                    ), //编辑按钮
+                  ),
+                ),
+            ],
           ),
+        ),
       ],
     );
   }
 
   Widget _buildProfile() {
     return Center(
-      child: ElevatedButton(
-        onPressed: () {
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (_) => LoginPage()),
-          );
-        },
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text("当前账号: ${AuthService.currentUser}"),
+          SizedBox(height: 16),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (_) => LoginPage()),
+              );
+            },
 
-        child: Text("退出登录"),
+            child: Text("退出登录"),
+          ),
+        ],
       ),
     );
   }

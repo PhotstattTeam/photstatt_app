@@ -1,9 +1,15 @@
 class AuthService {
   static final Map<String, String> _accounts = {"ljj": "123456"};
+  static String currentUser = '';
 
   //登录验证
   static bool login(String user, String pass) {
-    return user.isNotEmpty && _accounts[user] == pass;
+    if (user.isNotEmpty && _accounts[user] == pass) {
+      currentUser = user;
+      return true;
+    } else {
+      return false;
+    }
   }
 
   //注册账号
