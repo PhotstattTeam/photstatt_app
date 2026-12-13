@@ -8,6 +8,8 @@ import '../services/auth_service.dart';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:luamris_ui/luamris_ui.dart';
+import '../services/theme_service.dart';
+
 
 class TodoHomePage extends StatefulWidget {
   @override
@@ -79,7 +81,7 @@ class _TodoHomePageState extends State<TodoHomePage> {
                     title: Text(
                       t.title,
                       style: TextStyle(
-                        color: t.done ? Colors.grey : Colors.black,
+                        color: t.done ? Colors.grey : null,
                         decoration: t.done ? TextDecoration.lineThrough : null,
                       ), //待办文本变化
                     ),
@@ -106,50 +108,66 @@ class _TodoHomePageState extends State<TodoHomePage> {
     int total = TodoService.todos.length;
     int done = TodoService.todos.where((t) => t.done).length;
     final m = context.mc;
+    final isDark = m.brightness == Brightness.dark;
 
     return ListView(
-        padding: EdgeInsets.all(16),
+      padding: EdgeInsets.all(16),
       children: [
-        Row(children: [
-          Icon(CupertinoIcons.person_circle_fill,size: 44,color: m.primary,),
-          SizedBox(width: 12),
-          Text(AuthService.currentUser,style: m.textTitle),
-        ],),
-        SizedBox(height: 16,),
-        McCard.grouped(child: Column(
+        Row(
           children: [
-            McListTile(
-              leading: Icon(CupertinoIcons.checkmark_circle,color: m.primary,),
-              title: Text("已完成"),
-              subtitle: Text("$done"),
-            ),
-            McListTile(
-              leading: Icon(CupertinoIcons.clock,color: m.primary,),
-              title: Text("未完成"),
-              subtitle: Text("${total - done}"),
-            ),
-
+            Icon(CupertinoIcons.person_circle_fill, size: 44, color: m.primary),
+            SizedBox(width: 12),
+            Text(AuthService.currentUser, style: m.textTitle),
           ],
-        )),
-        SizedBox(height: 24,),
-        Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text("当前账号: ${AuthService.currentUser}"),
-          SizedBox(height: 16),
-          McButton.secondary(
-            onPressed: () {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (_) => LoginPage()),
-              );
-            },
-
-            child: Text("退出登录"),
+        ),
+        SizedBox(height: 16),
+        McCard.grouped(
+          child: Column(
+            children: [
+              McListTile(
+                leading: Icon(
+                  CupertinoIcons.checkmark_circle,
+                  color: m.primary,
+                ),
+                title: Text("已完成"),
+                subtitle: Text("$done"),
+              ),
+              McListTile(
+                leading: Icon(CupertinoIcons.clock, color: m.primary),
+                title: Text("未完成"),
+                subtitle: Text("${total - done}"),
+              ),
+              McListTile(
+                leading: isDark
+                    ? Icon(CupertinoIcons.moon_fill, color: m.primary)
+                    : Icon(CupertinoIcons.sun_max_fill, color: m.primary),
+                title: Text("主题"),
+                subtitle: Text(isDark ? "暗色" : "亮色"),
+                showChevron: true,
+                onTap: () => ThemeService.toggle(isDark),
+              ),
+            ],
           ),
-        ],
-      ),
-    ],
+        ),
+        SizedBox(height: 24),
+        Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text("当前账号: ${AuthService.currentUser}"),
+            SizedBox(height: 16),
+            McButton.secondary(
+              onPressed: () {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(builder: (_) => LoginPage()),
+                );
+              },
+
+              child: Text("退出登录"),
+            ),
+          ],
+        ),
+      ],
     );
   }
 
