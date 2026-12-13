@@ -6,6 +6,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../services/auth_service.dart';
 
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:luamris_ui/luamris_ui.dart';
+
 class TodoHomePage extends StatefulWidget {
   @override
   State<TodoHomePage> createState() => _TodoHomePageState();
@@ -51,7 +54,7 @@ class _TodoHomePageState extends State<TodoHomePage> {
         Text("已完成 $done / $total (${(progress * 100).round()}%)"),
         LinearProgressIndicator(
           value: progress,
-          minHeight: 8,
+          minHeight: 6,
           color: Colors.blue,
           backgroundColor: Colors.grey.shade300,
         ),
@@ -100,13 +103,41 @@ class _TodoHomePageState extends State<TodoHomePage> {
   }
 
   Widget _buildProfile() {
-    return Center(
-      child: Column(
+    int total = TodoService.todos.length;
+    int done = TodoService.todos.where((t) => t.done).length;
+    final m = context.mc;
+
+    return ListView(
+        padding: EdgeInsets.all(16),
+      children: [
+        Row(children: [
+          Icon(CupertinoIcons.person_circle_fill,size: 44,color: m.primary,),
+          SizedBox(width: 12),
+          Text(AuthService.currentUser,style: m.textTitle),
+        ],),
+        SizedBox(height: 16,),
+        McCard.grouped(child: Column(
+          children: [
+            McListTile(
+              leading: Icon(CupertinoIcons.checkmark_circle,color: m.primary,),
+              title: Text("已完成"),
+              subtitle: Text("$done"),
+            ),
+            McListTile(
+              leading: Icon(CupertinoIcons.clock,color: m.primary,),
+              title: Text("未完成"),
+              subtitle: Text("${total - done}"),
+            ),
+
+          ],
+        )),
+        SizedBox(height: 24,),
+        Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text("当前账号: ${AuthService.currentUser}"),
           SizedBox(height: 16),
-          ElevatedButton(
+          McButton.secondary(
             onPressed: () {
               Navigator.pushReplacement(
                 context,
@@ -118,6 +149,7 @@ class _TodoHomePageState extends State<TodoHomePage> {
           ),
         ],
       ),
+    ],
     );
   }
 
